@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ScienceReach — Community Streets</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1a1632;
+  --text:#3d3852;
+  --muted:#7a7590;
+  --light:#b0adc0;
+  --accent:#5b3dc4;
+  --accent-soft:#ece8f8;
+  --warm:#c96b2c;
+  --warm-soft:#fdf3eb;
+  --surface:#fefefe;
+  --bg:#f7f6fb;
+  --rule:#e8e6f0;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;padding:0;margin:0}
+
+/* Top bar */
+.topbar{background:var(--ink);padding:10px 48px;display:flex;align-items:center;justify-content:space-between}
+.topbar-brand{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;letter-spacing:2.8px;text-transform:uppercase;color:#fff}
+.topbar-brand span{color:#fff;margin-right:2px}
+.topbar-link{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;color:var(--light);text-decoration:none;letter-spacing:0.3px}
+.topbar-link:hover{color:#fff}
+
+/* Main container */
+.container{max-width:860px;margin:0 auto;padding:48px 48px 72px}
+
+/* Header */
+.header{text-align:center;margin-bottom:40px}
+.brand-badge{display:inline-flex;align-items:center;gap:8px;background:var(--accent-soft);border:1px solid rgba(91,61,196,0.12);border-radius:100px;padding:6px 16px 6px 12px;margin-bottom:16px}
+.brand-dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.brand-label{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent)}
+h1{font-family:'DM Serif Display',serif;font-size:38px;font-weight:400;color:var(--ink);letter-spacing:-0.5px;margin-bottom:12px}
+.tagline{font-family:'DM Sans',sans-serif;font-size:15px;color:var(--muted);max-width:680px;margin:0 auto 0;line-height:1.7}
+
+/* Summary row */
+.summary{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;align-items:flex-start;margin:32px 0 16px;font-size:14px;color:var(--muted)}
+.summary .n{font-family:'DM Serif Display',serif;font-size:38px;color:var(--accent);margin-right:8px;line-height:1;font-weight:400}
+.summary-item{display:flex;align-items:baseline;gap:4px}
+.snapshot{text-align:center;font-size:11px;font-weight:500;color:var(--light);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:56px}
+
+/* Section rule */
+hr{border:none;height:1px;background:var(--rule);margin:56px 0}
+
+/* Filters */
+.section-label{font-family:'DM Sans',sans-serif;font-size:10px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
+.filters{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.filters select,.filters input{font-family:'DM Sans',sans-serif;padding:8px 12px;border:1px solid var(--rule);background:var(--surface);font-size:13px;color:var(--text);outline:none;transition:border-color 0.2s;border-radius:4px}
+.filters select:focus,.filters input:focus{border-color:var(--accent)}
+.filters input[type="text"]{flex:1;min-width:180px}
+.filters input[type="date"]{width:150px}
+.date-label{font-size:11px;font-weight:500;color:var(--light);display:flex;align-items:center;gap:4px;text-transform:uppercase;letter-spacing:0.5px}
+#count-line{font-size:13px;color:var(--light);margin-bottom:24px}
+
+/* Event entries */
+.event{padding:24px 0;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+.event:first-child{padding-top:0}
+.event:last-child{border-bottom:none}
+.event-body{flex:1;min-width:0}
+.event-date{font-size:11px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.event-title{font-family:'DM Serif Display',serif;font-size:20px;font-weight:400;color:var(--ink);letter-spacing:-0.3px;margin-bottom:2px}
+.event-title-fr{font-family:'DM Sans',sans-serif;font-size:14px;color:var(--light);font-style:italic;margin-bottom:6px}
+.event-desc{font-size:14px;color:var(--muted);line-height:1.65;margin-bottom:8px;max-width:680px}
+.event-meta{font-size:11px;font-weight:500;color:var(--light);line-height:1.6}
+.event-meta span{margin-right:16px}
+.event-meta .loc-label{color:var(--muted)}
+.event-actions{flex-shrink:0;padding-top:6px}
+.event-actions a{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:var(--accent);text-decoration:none;letter-spacing:0.3px;border-bottom:1px solid transparent;transition:border-color 0.2s}
+.event-actions a:hover{border-bottom-color:var(--accent)}
+.event-actions a.secondary{color:var(--light)}
+.event-actions a.secondary:hover{color:var(--muted);border-bottom-color:var(--muted)}
+
+/* No results */
+.no-results{text-align:center;padding:56px 0;color:var(--light);font-size:15px}
+
+/* Pagination */
+.pagination{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:32px 0 8px}
+.pagination button{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--text);background:var(--surface);border:1px solid var(--rule);padding:7px 12px;min-width:36px;border-radius:4px;cursor:pointer;transition:all 0.15s}
+.pagination button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.pagination button:disabled{opacity:0.4;cursor:not-allowed}
+.pagination button.active{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+.pagination .ellipsis{color:var(--light);padding:0 4px;font-size:13px}
+.pagination .nav{padding:7px 14px}
+.page-size-row{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--light);font-size:12px;margin-bottom:24px}
+.page-size-row select{font-family:'DM Sans',sans-serif;font-size:12px;padding:4px 8px;border:1px solid var(--rule);background:var(--surface);color:var(--text);border-radius:4px;outline:none}
+.page-size-row select:focus{border-color:var(--accent)}
+
+/* Flag chip */
+.flag-chip{display:inline-block;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;letter-spacing:0.3px;color:var(--warm);background:var(--warm-soft);border:1px solid rgba(201,107,44,0.18);padding:3px 10px;border-radius:100px;margin-left:8px;vertical-align:middle;line-height:1.4}
+
+/* Contact box */
+.contact-box{margin-top:56px;background:var(--surface);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.contact-header{background:var(--ink);padding:20px 28px}
+.contact-header-title{font-family:'DM Serif Display',serif;font-size:20px;font-weight:400;color:#fff;margin-bottom:2px}
+.contact-header-desc{font-size:13px;color:var(--light);line-height:1.5}
+.contact-form{padding:24px 28px;display:flex;flex-direction:column;gap:14px}
+.contact-row{display:flex;gap:12px;flex-wrap:wrap}
+.contact-row>*{flex:1;min-width:180px}
+.contact-field label{display:block;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.contact-field select,.contact-field input,.contact-field textarea{width:100%;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);border:1px solid var(--rule);background:var(--bg);padding:9px 12px;border-radius:4px;outline:none;transition:border-color 0.2s}
+.contact-field select:focus,.contact-field input:focus,.contact-field textarea:focus{border-color:var(--accent)}
+.contact-field textarea{resize:vertical;min-height:60px}
+.contact-send{align-self:flex-start;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:#fff;background:var(--accent);border:none;padding:10px 28px;border-radius:100px;cursor:pointer;letter-spacing:0.3px;transition:background 0.2s}
+.contact-send:hover{background:#4a2fb3}
+.contact-note{font-size:11px;color:var(--light);line-height:1.5;margin-top:-4px}
+
+/* Footer */
+.footer{margin-top:56px;padding:32px 48px;border-top:1px solid var(--rule);text-align:center}
+.footer-brand{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink);margin-bottom:4px}
+.footer-brand span{color:var(--ink)}
+.footer-tagline{font-size:12px;color:var(--muted);margin-bottom:12px}
+.footer-links{display:flex;gap:20px;justify-content:center;flex-wrap:wrap}
+.footer-links a{font-size:12px;color:var(--accent);text-decoration:none}
+.footer-links a:hover{text-decoration:underline}
+.footer-copy{font-size:11px;color:var(--light);margin-top:16px}
+
+/* === Responsive: tablets (<= 900px) === */
+@media (max-width: 900px){
+  .container{padding:36px 24px 56px}
+  .topbar{padding:10px 20px}
+  h1{font-size:32px}
+  .summary{gap:20px;font-size:13px}
+  .summary .n{font-size:32px}
+  .filters input[type="date"]{width:100%}
+  .footer{padding:24px 20px}
+}
+
+/* === Responsive: phones (<= 640px) === */
+@media (max-width: 640px){
+  .container{padding:24px 16px 48px}
+  .topbar{padding:9px 16px;flex-wrap:wrap;gap:6px}
+  .topbar-brand{font-size:10px;letter-spacing:2.4px}
+  .topbar-link{font-size:10px}
+  h1{font-size:26px;letter-spacing:-0.3px;line-height:1.2}
+  .tagline{font-size:13.5px;line-height:1.6}
+  .brand-badge{padding:5px 12px 5px 10px;margin-bottom:12px}
+  .brand-label{font-size:10px;letter-spacing:1.6px}
+  hr{margin:36px 0}
+  .summary{gap:24px;justify-content:center;font-size:12.5px;margin:24px 0 12px}
+  .summary-item{flex-direction:column;align-items:center;gap:0;text-align:center}
+  .summary .n{font-size:28px;margin-right:0;display:block;margin-bottom:2px}
+  .snapshot{margin-bottom:32px;font-size:10px}
+
+  /* Filters: stack and fill width on small screens */
+  .filters{flex-direction:column;align-items:stretch;gap:8px}
+  .filters select,.filters input{width:100%;font-size:14px;padding:10px 12px}
+  .filters input[type="date"]{width:100%}
+  .date-label{display:flex;align-items:center;gap:8px;font-size:11px}
+  .date-label input[type="date"]{flex:1}
+
+  /* Event entries: stack body and action vertically so the title gets full width */
+  .event{flex-direction:column;align-items:stretch;gap:10px;padding:20px 0}
+  .event-title{font-size:18px;line-height:1.3}
+  .event-title-fr{font-size:13px}
+  .event-desc{font-size:13.5px}
+  .event-actions{padding-top:0}
+  .event-actions a{display:inline-block;padding:8px 14px;border:1px solid var(--accent);border-radius:100px;font-size:12px}
+  .event-actions a:hover{background:var(--accent);color:#fff;border-bottom:1px solid var(--accent)}
+  .event-actions a.secondary{border-color:var(--rule);color:var(--muted)}
+
+  /* Pagination shrinks but keeps tap targets ≥ 36px */
+  .pagination{gap:4px;margin:24px 0 6px}
+  .pagination button{min-width:36px;min-height:36px;padding:6px 10px;font-size:12.5px}
+  .pagination .nav{padding:6px 12px}
+  .page-size-row{flex-wrap:wrap;font-size:11px;margin-bottom:20px}
+
+  /* Contact box: tighter padding, single-column rows */
+  .contact-box{margin-top:36px;border-radius:6px}
+  .contact-header{padding:16px 20px}
+  .contact-header-title{font-size:18px}
+  .contact-header-desc{font-size:12.5px}
+  .contact-form{padding:18px 20px;gap:12px}
+  .contact-row{flex-direction:column;gap:12px}
+  .contact-row>*{min-width:0}
+  .contact-send{width:100%;text-align:center;padding:11px 20px}
+
+  /* Flag chip wraps below title rather than crashing into it */
+  .flag-chip{display:inline-block;margin-left:0;margin-top:4px}
+
+  /* Footer */
+  .footer{padding:24px 16px;margin-top:36px}
+}
+
+
+/* ScienceReach wordmark links: keep original look, add hover */
+a.topbar-brand{text-decoration:none;display:inline-flex;align-items:center}
+a.topbar-brand:hover{opacity:0.85}
+a.brand-badge{text-decoration:none}
+a.brand-badge:hover{background:#dfd6f3}
+a.footer-brand{text-decoration:none;display:inline-block}
+a.footer-brand:hover{opacity:0.7}
+
+
+/* Inline link inside the tagline */
+a.tagline-link{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(91,61,196,0.35);transition:border-color 0.15s,color 0.15s}
+a.tagline-link:hover{color:#4a2fb3;border-bottom-color:#4a2fb3}
+
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="topbar-brand" href="https://sciencereach.ca/en" target="_blank" rel="noopener"><span>S</span>cienceReach</a>
+  <a href="mailto:info@sciencereach.ca" class="topbar-link">info@sciencereach.ca</a>
+</div>
+
+<div class="container">
+
+<div class="header">
+  <a class="brand-badge" href="https://sciencereach.ca/en" target="_blank" rel="noopener">
+    <span class="brand-dot"></span>
+    <span class="brand-label">ScienceReach</span>
+  </a>
+  <h1>Community Streets</h1>
+  <p class="tagline">A curated weekly list of Montreal community events where Micro-Exp students can explore topics tied to their interests and connect with changemakers. Powered by <a class="tagline-link" href="https://sciencereach.ca/en" target="_blank" rel="noopener">ScienceReach</a>.</p>
+</div>
+
+<div class="summary">
+  <span class="summary-item"><span class="n" id="s-total">0</span> events</span>
+  <span class="summary-item"><span class="n" id="s-sources">0</span> locations</span>
+  <span class="summary-item"><span class="n" id="s-flagged">0</span> flagged</span>
+</div>
+<div class="snapshot">Snapshot <!--{{SCAN_DATE}}-->2026-04-28</div>
+
+<hr>
+
+<div class="section-label">Filter Events</div>
+<div class="filters">
+<select id="fCat"><option value="">All fields / sectors</option></select>
+<select id="fDisc"><option value="">All academic disciplines</option></select>
+<select id="fLoc"><option value="">All locations</option></select>
+<label class="date-label">From <input type="date" id="fDateFrom"></label>
+<label class="date-label">To <input type="date" id="fDateTo"></label>
+<input type="text" id="fSearch" placeholder="Search events...">
+</div>
+<div id="count-line"></div>
+
+<div id="events"></div>
+<div id="no-results" class="no-results" style="display:none">No events match your filters.</div>
+<div id="pagination" class="pagination"></div>
+<div id="page-size-row" class="page-size-row">
+  <span>Events per page:</span>
+  <select id="pageSize">
+    <option value="5">5</option>
+    <option value="8" selected>8</option>
+    <option value="12">12</option>
+    <option value="20">20</option>
+    <option value="50">50</option>
+  </select>
+</div>
+
+<div class="contact-box">
+  <div class="contact-header">
+    <div class="contact-header-title">Get in touch with ScienceReach</div>
+    <div class="contact-header-desc">Recommend an organization, share feedback, or ask a question.</div>
+  </div>
+  <div class="contact-form" id="contactForm">
+    <div class="contact-row">
+      <div class="contact-field">
+        <label>Subject</label>
+        <select id="cf-subject">
+          <option value="Organization Recommendation">Recommend an organization</option>
+          <option value="Feedback">Share feedback</option>
+          <option value="Question">Ask a question</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="contact-field">
+        <label>Your email (optional)</label>
+        <input type="email" id="cf-email" placeholder="you@example.com">
+      </div>
+    </div>
+    <div class="contact-row">
+      <div class="contact-field">
+        <label>Organization name</label>
+        <input type="text" id="cf-org" placeholder="e.g. Santropol Roulant">
+      </div>
+      <div class="contact-field">
+        <label>Website</label>
+        <input type="url" id="cf-url" placeholder="https://...">
+      </div>
+    </div>
+    <div class="contact-field">
+      <label>Message</label>
+      <textarea id="cf-msg" placeholder="Tell us why you recommend this organization, or share your thoughts..."></textarea>
+    </div>
+    <div class="contact-note">Clicking Send will open your email app with the details filled in. No data is collected by this page.</div>
+    <button class="contact-send" onclick="sendContact()">Send</button>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<div class="footer">
+  <a class="footer-brand" href="https://sciencereach.ca/en" target="_blank" rel="noopener"><span>S</span>cienceReach</a>
+  <div class="footer-tagline">Community knowledge for community action.</div>
+  <div class="footer-links">
+    <a href="mailto:info@sciencereach.ca">Contact us</a>
+  </div>
+  <div class="footer-copy">&#169; 2026 ScienceReach. Community Streets is updated weekly.</div>
+</div>
+
+<script>
+var E=[{"event_id": "amiquebec-20260423-meditation-workshop", "title": "Meditation Workshop Series", "title_fr": "Ateliers de méditation", "description": "10-week meditation program for family and friends of people living with mental illness, focusing on stress management and coping strategies.", "description_fr": "Programme de méditation de 10 semaines pour les familles et amis de personnes vivant avec une maladie mentale.", "start_date": "2026-04-23", "end_date": "2026-06-25", "start_time": "10:30", "end_time": "11:30", "timezone": "America/Montreal", "location": {"name": "AMI-Quebec Office", "address": "5800 Decarie", "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": false, "online_url": null}, "organizer": {"name": "AMI-Québec", "url": "https://amiquebec.org", "source_id": "amiquebec-mtl"}, "categories": ["health_wellbeing", "workshop_training"], "cost": {"is_free": true, "amount": null, "currency": null, "details": "Free for family/friends of people with mental illness"}, "registration": {"required": true, "url": "https://amiquebec.org/calendar/", "deadline": null}, "audience": {"target": "general_public", "open_to_public": false, "restrictions": "Family/friends of people with mental illness"}, "language": "en", "source_url": "https://amiquebec.org/meditation/", "metadata": {"discovered_by": "worker-2", "discovered_at": "2026-04-11T20:00:00Z", "confidence_score": 0.8, "relevance_score": 0.75, "extraction_method": "scrape_html", "raw_text_excerpt": "A meditation group starts April 23 and runs for 10 weeks on Wednesdays from 10:30-11:30am", "last_verified": "2026-04-28T17:59:16Z", "link_quality": "event_page", "filtering_score": 4, "filtering_tag": "recommended", "disciplines": ["education", "public_health"]}, "disciplines": ["education", "public_health"]}, {"event_id": "mtl-20260429-executive-committee", "title": "Executive Committee Meeting", "title_fr": "Réunion du comité exécutif", "description": "Montreal Executive Committee meeting open to public with webcast available.", "description_fr": "Réunion du comité exécutif de Montréal ouverte au public avec webdiffusion disponible.", "start_date": "2026-04-29", "end_date": "2026-04-29", "start_time": "09:00", "end_time": "12:00", "timezone": "America/Montreal", "location": {"name": "Hôtel de ville de Montréal", "address": null, "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": false, "online_url": "https://montreal.ca/en/events/executive-committee-meeting-103090"}, "organizer": {"name": "Ville de Montréal", "url": "https://montreal.ca", "source_id": "mtl-calendrier"}, "categories": ["civic_engagement"], "cost": {"is_free": true, "amount": null, "currency": null, "details": "Free admission with webcast"}, "registration": {"required": false, "url": null, "deadline": null}, "audience": {"target": "general_public", "open_to_public": true, "restrictions": null}, "language": "fr", "source_url": "https://montreal.ca/en/events/executive-committee-meeting-103090", "metadata": {"discovered_by": "worker-5", "discovered_at": "2026-04-24T06:00:00Z", "confidence_score": 0.95, "relevance_score": 0.6, "extraction_method": "web_search", "raw_text_excerpt": "Executive Committee Meeting - Wednesday, April 29, 2026 at 9:00 am - 12:00 pm at City Hall", "last_verified": "2026-04-28T17:59:16Z", "link_quality": "event_page", "filtering_score": 3, "filtering_tag": "recommended", "disciplines": []}, "disciplines": []}, {"event_id": "rqis-20260430-grand-rdv-innovation", "title": "Grand Meeting of Social Innovation 2026", "title_fr": "Grand rendez-vous de l'innovation sociale 2026", "description": "Annual gathering bringing together major players from Quebec's social innovation ecosystem. Forum for sharing knowledge, co-creating solutions, and networking among practitioners, researchers, educators, social entrepreneurs, and government representatives.", "description_fr": "Rassemblement annuel réunissant les principaux acteurs de l'écosystème d'innovation sociale du Québec. Forum pour partager des connaissances, co-créer des solutions et réseauter.", "start_date": "2026-04-30", "end_date": "2026-04-30", "start_time": null, "end_time": null, "timezone": "America/Montreal", "location": {"name": "Online", "address": null, "city": null, "region": null, "postal_code": null, "is_online": true, "online_url": null}, "organizer": {"name": "Réseau québécois en innovation sociale (RQIS)", "url": "https://www.rqis.org/", "source_id": "rqis-main"}, "categories": ["social_innovation", "academic_knowledge", "civic_engagement"], "cost": {"is_free": true, "amount": null, "currency": null, "details": "Free webinar event"}, "registration": {"required": true, "url": "https://www.rqis.org/", "deadline": null}, "audience": {"target": "professionals", "open_to_public": true, "restrictions": null}, "language": "fr", "source_url": "https://www.rqis.org/", "metadata": {"discovered_by": "worker-3", "discovered_at": "2026-04-24T06:00:00Z", "confidence_score": 0.68, "relevance_score": 0.88, "extraction_method": "web_search", "raw_text_excerpt": "Le Grand Rendez-vous de l'innovation sociale est un événement annuel organisé par le RQIS. L'événement vise à inspirer, co-créer et propulser ses membres.", "last_verified": "2026-04-28T17:59:16Z", "link_quality": "generic", "filtering_score": 5, "filtering_tag": "must-attend", "disciplines": ["social_economy", "communications_media", "business_management", "environmental_studies"]}, "disciplines": ["social_economy", "communications_media", "business_management", "environmental_studies"]}, {"event_id": "mis-20260501-prix-innovation-sociale", "title": "5 à 7 - Social Innovation Personality Awards 2026", "title_fr": "5 à 7 de remise des prix Personnalités de l'innovation sociale 2026", "description": "Award ceremony highlighting inspiring social innovation initiatives.", "description_fr": "Cérémonie de remise des prix mettant en lumière des initiatives inspirantes d'innovation sociale.", "start_date": "2026-05-01", "end_date": "2026-05-01", "start_time": "17:00", "end_time": "19:00", "timezone": "America/Montreal", "location": {"name": "Maison de l'innovation sociale", "address": null, "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": false, "online_url": null}, "organizer": {"name": "Maison de l'innovation sociale", "url": "https://mis.quebec", "source_id": "mis-quebec"}, "categories": ["social_innovation"], "cost": {"is_free": null, "amount": null, "currency": null, "details": null}, "registration": {"required": true, "url": "https://mis.quebec/evenements/5a7-remise-prix-2026/", "deadline": "2026-04-26"}, "audience": {"target": "professionals", "open_to_public": true, "restrictions": null}, "language": "fr", "source_url": "https://mis.quebec/evenements/5a7-remise-prix-2026/", "metadata": {"discovered_by": "worker-3", "discovered_at": "2026-04-11T02:23:06Z", "confidence_score": 0.72, "relevance_score": 0.78, "extraction_method": "scrape_html", "raw_text_excerpt": "5 à 7 de remise des prix Personnalités de l'innovation sociale 2026", "last_verified": "2026-04-28T17:59:16Z", "link_quality": "event_page", "filtering_score": 3, "filtering_tag": "recommended", "disciplines": ["social_economy"]}, "disciplines": ["social_economy"]}, {"event_id": "ndg-20260502-janes-walks", "title": "Jane's Walks NDG", "title_fr": "Promenades de Jane NDG", "description": "Free, citizen-led neighbourhood tours exploring the history, culture, and community of NDG.", "description_fr": "Visites guidées gratuites du quartier NDG menées par des citoyens.", "start_date": "2026-05-02", "end_date": "2026-05-03", "start_time": null, "end_time": null, "timezone": "America/Montreal", "location": {"name": "NDG Neighbourhood", "address": null, "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": false, "online_url": null}, "organizer": {"name": "NDG Community Council", "url": "https://ndg.ca/en/", "source_id": "ndgcc-mtl"}, "categories": ["civic_engagement", "culture_inclusion"], "cost": {"is_free": true, "amount": null, "currency": null, "details": "Free"}, "registration": {"required": false, "url": null, "deadline": null}, "audience": {"target": "general_public", "open_to_public": true, "restrictions": null}, "language": "bilingual", "source_url": "https://ndg.ca/en/mobilisation/events-and-neighbourhood-festivals-in-ndg", "metadata": {"discovered_by": "worker-2", "discovered_at": "2026-04-11T02:23:06Z", "confidence_score": 0.7, "relevance_score": 0.65, "extraction_method": "scrape_html", "raw_text_excerpt": "Jane's Walks, free citizen-led neighbourhood tours held in early May", "last_verified": "2026-04-28T17:59:16Z", "link_quality": "generic", "filtering_score": 3, "filtering_tag": "recommended", "disciplines": ["political_science", "communications_media", "urban_studies", "sociology"]}, "disciplines": ["political_science", "communications_media", "urban_studies", "sociology"]}, {"event_id": "concordia-20260502-gradproskills-job-search", "title": "Get a head start on your job search (GradProSkills workshop)", "title_fr": null, "description": "Prepare for your job search with practical strategies and tools for graduate students.", "description_fr": null, "start_date": "2026-05-02", "end_date": "2026-05-02", "start_time": "13:00", "end_time": "14:00", "timezone": "America/Montreal", "location": {"name": "Concordia University (Online)", "address": null, "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": true, "online_url": null}, "organizer": {"name": "Concordia GradProSkills", "url": "https://www.concordia.ca/students/gradproskills.html", "source_id": "concordia-career"}, "categories": ["career_professional", "workshop_training"], "cost": {"is_free": true, "amount": null, "currency": null, "details": "Free for Concordia students"}, "registration": {"required": true, "url": "https://go.concordia.ca/workshops/upcomingworkshops/", "deadline": null}, "audience": {"target": "students", "open_to_public": false, "restrictions": "Concordia graduate students"}, "language": "en", "source_url": "https://www.concordia.ca/students/gradproskills/workshops.html", "metadata": {"discovered_at": "2026-04-27T12:00:00Z", "last_verified": "2026-04-28T17:59:16Z", "confidence_score": 0.85, "relevance_score": 0.88, "filtering_score": 4, "filtering_tag": "recommended", "extraction_method": "scrape_html", "raw_text_excerpt": "Get a head start on your job search - GradProSkills workshop, Thursday May 2, 1-2 PM.", "link_quality": "event_page", "is_partner": false, "disciplines": ["education", "communications_media", "business_management"]}, "disciplines": ["education", "communications_media", "business_management"]}, {"event_id": "promis-20260504-french-course", "title": "Cours de français gratuit (en ligne)", "title_fr": "Cours de français gratuit (en ligne)", "description": "Online free French language course session for immigrant settlement and integration.", "description_fr": "Cours de langue française gratuit en ligne pour l'établissement et l'intégration des immigrants.", "start_date": "2026-05-04", "end_date": "2026-05-04", "start_time": "18:00", "end_time": "19:30", "timezone": "America/Montreal", "location": {"name": "Online", "address": null, "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": true, "online_url": null}, "organizer": {"name": "PROMIS", "url": "https://promis.qc.ca", "source_id": "promis-mtl"}, "categories": ["workshop_training", "culture_inclusion"], "cost": {"is_free": true, "amount": null, "currency": null, "details": "Free course"}, "registration": {"required": true, "url": "https://promis.qc.ca/en/service/francization/", "deadline": null}, "audience": {"target": "general_public", "open_to_public": true, "restrictions": "Immigrants seeking francization"}, "language": "fr", "source_url": "https://promis.qc.ca/calendrier-des-activites/", "metadata": {"discovered_by": "worker-7", "discovered_at": "2026-04-24T06:00:00Z", "confidence_score": 0.85, "relevance_score": 0.78, "extraction_method": "web_search", "raw_text_excerpt": "Online French language course session scheduled for Monday, May 4th, 2026, from 18:00 to 19:30.", "last_verified": "2026-04-28T18:05:28Z", "link_quality": "generic", "is_partner": true, "filtering_score": 4, "filtering_tag": "recommended", "disciplines": ["international_relations", "sociology"], "title_normalization": "2026-04-28: title and title_fr unified to source-original French wording (was: 'Free French Language Course (Online)')"}, "disciplines": ["international_relations", "sociology"]}, {"event_id": "tableedeschefs-20260505-grande-marmite-montreal", "title": "La Grande Marmite Montréal", "title_fr": "La Grande Marmite Montréal", "description": "Charitable food challenge where teams prepare 750,000 ready-to-cook soup portions in one hour to be distributed to food banks across Quebec. Hosted by Ricardo.", "description_fr": "Défi culinaire caritatif où les équipes préparent 750 000 portions de soupe prête à cuire en une heure.", "start_date": "2026-05-05", "end_date": "2026-05-05", "start_time": null, "end_time": null, "timezone": "America/Montreal", "location": {"name": "Palais des congrès de Montréal", "address": null, "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": false, "online_url": null}, "organizer": {"name": "La Tablée des Chefs", "url": "https://www.tableedeschefs.org", "source_id": "tableedeschefs-mtl"}, "categories": ["civic_engagement", "volunteering", "workshop_training", "social_innovation"], "cost": {"is_free": false, "amount": null, "currency": "CAD", "details": "Minimum fundraising $1,800 per team"}, "registration": {"required": true, "url": "https://tableedeschefs.org/en/la-grande-marmite/", "deadline": "2026-04-14"}, "audience": {"target": "general_public", "open_to_public": true, "restrictions": "Teams of 6"}, "language": "fr", "source_url": "https://tableedeschefs.org/en/la-grande-marmite/", "metadata": {"discovered_by": "worker-2", "discovered_at": "2026-04-11T20:00:00Z", "confidence_score": 0.95, "relevance_score": 0.9, "extraction_method": "scrape_html", "raw_text_excerpt": "Teams will have one hour to prepare the soup packets. Minimum fundraising amount of $1,800.", "last_verified": "2026-04-28T18:05:28Z", "link_quality": "event_page", "filtering_score": 6, "filtering_tag": "must-attend", "disciplines": [], "title_normalization": "2026-04-28: title and title_fr unified to source-original French wording (was: 'La Grande Marmite Montreal')"}, "disciplines": []}, {"event_id": "uqam-20260506-grand-rdv-quartier-latin", "title": "Deuxième édition du Grand Rendez-vous du Quartier latin", "title_fr": "Deuxième édition du Grand Rendez-vous du Quartier latin", "description": "Full-day event at Centre Pierre-Péladeau exploring connections between educational institutions and their neighborhoods. Includes UNESCO testimony, institutional action plan presentation, conferences, and discussions toward UNESCO recognition.", "description_fr": "Événement d'une journée complète au Centre Pierre-Péladeau explorant les liens entre institutions éducatives et quartier. Témoignage UNESCO, plan d'action institutionnel, conférences.", "start_date": "2026-05-06", "end_date": "2026-05-06", "start_time": "08:30", "end_time": null, "timezone": "America/Montreal", "location": {"name": "Centre Pierre-Péladeau", "address": null, "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": false, "online_url": null}, "organizer": {"name": "UQAM", "url": "https://actualites.uqam.ca/2026/deuxieme-edition-grand-rendez-vous-quartier-latin/", "source_id": "uqam-evenements"}, "categories": ["academic_knowledge", "civic_engagement", "social_innovation"], "cost": {"is_free": true, "amount": null, "currency": null, "details": "Free, registration required before May 5"}, "registration": {"required": true, "url": "https://actualites.uqam.ca/2026/deuxieme-edition-grand-rendez-vous-quartier-latin/", "deadline": "2026-05-05"}, "audience": {"target": "general_public", "open_to_public": true, "restrictions": null}, "language": "fr", "source_url": "https://actualites.uqam.ca/2026/deuxieme-edition-grand-rendez-vous-quartier-latin/", "metadata": {"discovered_by": "worker-1", "discovered_at": "2026-04-18T06:00:00Z", "confidence_score": 0.92, "relevance_score": 0.88, "extraction_method": "web_search", "raw_text_excerpt": "Deuxième édition du Grand Rendez-vous du Quartier latin, 6 mai 2026, Centre Pierre-Péladeau.", "last_verified": "2026-04-28T18:05:28Z", "link_quality": "event_page", "filtering_score": 6, "filtering_tag": "must-attend", "disciplines": ["communications_media", "environmental_studies", "sociology", "urban_studies", "education"], "title_normalization": "2026-04-28: title and title_fr unified to source-original French wording (was: 'Grand Rendez-vous du Quartier latin (2nd edition)')"}, "disciplines": ["communications_media", "environmental_studies", "sociology", "urban_studies", "education"]}, {"event_id": "macommunaute-20260506-sante-mentale-toile", "title": "Une Part A Dit — Collaborative Canvas on Mental Health", "title_fr": "Une Part A Dit — Toile Collaborative sur la Santé Mentale", "description": "An immersive and participatory experience exploring mental health through collaborative art-making.", "description_fr": "Une expérience immersive et participative explorant la santé mentale à travers l'art collaboratif.", "start_date": "2026-05-06", "end_date": "2026-05-06", "start_time": null, "end_time": null, "timezone": "America/Montreal", "location": {"name": "Montreal", "address": null, "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": false, "online_url": null}, "organizer": {"name": "Community Organization", "url": "https://macommunaute.ca", "source_id": "mtl-calendrier"}, "categories": ["health_wellbeing", "culture_inclusion"], "cost": {"is_free": null, "amount": null, "currency": null, "details": null}, "registration": {"required": null, "url": "https://macommunaute.ca/evenements/une-part-a-dit-toile-collaborative-sur-la-sante-mentale/", "deadline": null}, "audience": {"target": "general_public", "open_to_public": true, "restrictions": null}, "language": "fr", "source_url": "https://macommunaute.ca/evenements/une-part-a-dit-toile-collaborative-sur-la-sante-mentale/", "metadata": {"discovered_at": "2026-04-27T12:00:00Z", "last_verified": "2026-04-28T17:59:16Z", "confidence_score": 0.72, "relevance_score": 0.75, "filtering_score": 4, "filtering_tag": "recommended", "extraction_method": "scrape_html", "raw_text_excerpt": "Une Part A Dit — Toile Collaborative sur la Santé Mentale, 6 mai 2026 à Montréal.", "link_quality": "event_page", "is_partner": false, "disciplines": ["social_work", "public_health", "communications_media"]}, "disciplines": ["social_work", "public_health", "communications_media"]}, {"event_id": "concordia-20260507-storytelling-cafe-activism-may", "title": "Storytelling café: How do we practice activism every day? (May edition)", "title_fr": "Café-récit : Comment pratiquons-nous l'activisme au quotidien ? (édition mai)", "description": "May edition of the bilingual storytelling café series. Free and open to participants of all ages, backgrounds, and levels of education. Part of Concordia's University of the Streets Café program.", "description_fr": "Édition de mai du café-récit bilingue. Gratuit et ouvert à tous.", "start_date": "2026-05-07", "end_date": "2026-05-07", "start_time": "19:00", "end_time": "21:00", "timezone": "America/Montreal", "location": {"name": "Concordia University", "address": null, "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": false, "online_url": null}, "organizer": {"name": "Concordia Office of Community Engagement", "url": "https://www.concordia.ca/about/community.html", "source_id": "concordia-events"}, "categories": ["civic_engagement", "culture_inclusion"], "cost": {"is_free": true, "amount": null, "currency": null, "details": "Free"}, "registration": {"required": false, "url": null, "deadline": null}, "audience": {"target": "general_public", "open_to_public": true, "restrictions": null}, "language": "bilingual", "source_url": "https://www.concordia.ca/cuevents/offices/provost/oce/2026/05/07/storytelling-cafe-how-do-we-practice-activism-every-day.html", "metadata": {"discovered_by": "worker-1", "discovered_at": "2026-04-18T06:00:00Z", "confidence_score": 0.88, "relevance_score": 0.85, "extraction_method": "web_search", "raw_text_excerpt": "Storytelling café: How do we practice activism every day? Thursday, May 7, 2026 7 p.m. – 9 p.m. Free.", "last_verified": "2026-04-28T17:59:16Z", "link_quality": "event_page", "filtering_score": 5, "filtering_tag": "must-attend", "disciplines": ["education", "communications_media"]}, "disciplines": ["education", "communications_media"]}, {"event_id": "micn-20260507-indigenous-health-gathering", "title": "A Gathering for Tiohtià:ke's Indigenous Health Network", "title_fr": "Un rassemblement pour le Réseau de la santé autochtone de Tiohtià:ke", "description": "Community gathering focused on Indigenous health and wellness networks in Montreal.", "description_fr": "Rassemblement communautaire axé sur les réseaux de santé autochtone à Montréal.", "start_date": "2026-05-07", "end_date": "2026-05-07", "start_time": null, "end_time": null, "timezone": "America/Montreal", "location": {"name": "Montreal (Tiohtià:ke)", "address": null, "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": false, "online_url": null}, "organizer": {"name": "Montreal Indigenous Community NETWORK", "url": "https://reseaumtlnetwork.com", "source_id": "micn-mtl"}, "categories": ["health_wellbeing", "civic_engagement", "social_innovation"], "cost": {"is_free": null, "amount": null, "currency": null, "details": null}, "registration": {"required": null, "url": null, "deadline": null}, "audience": {"target": "professionals", "open_to_public": true, "restrictions": null}, "language": "bilingual", "source_url": "https://reseaumtlnetwork.com/en/our-actions/events/", "metadata": {"discovered_by": "worker-2", "discovered_at": "2026-04-11T20:00:00Z", "confidence_score": 0.75, "relevance_score": 0.8, "extraction_method": "scrape_html", "raw_text_excerpt": "A Gathering for Tiohtià:ke's Indigenous Health Network is scheduled for May 7, 2026", "last_verified": "2026-04-28T17:59:16Z", "link_quality": "generic", "filtering_score": 5, "filtering_tag": "must-attend", "disciplines": ["public_health", "sociology"]}, "disciplines": ["public_health", "sociology"]}, {"event_id": "uqam-20260507-annuel-design", "title": "Annuel de design 2026 — 12e édition", "title_fr": "Annuel de design 2026 — 12e édition", "description": "Exhibition showcasing work from nearly 250 graduating students of UQAM's School of Design and School of Fashion. Open to the public for 14 days with the opening night attracting over 3,000 visitors.", "description_fr": "Exposition rassemblant près de 250 finissant·e·s de l'École de design et de l'École supérieure de mode de l'UQAM. Ouvert au public pendant 14 jours.", "start_date": "2026-05-07", "end_date": "2026-05-20", "start_time": null, "end_time": null, "timezone": "America/Montreal", "location": {"name": "Pavillon de Design, UQAM", "address": null, "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": false, "online_url": null}, "organizer": {"name": "UQAM École de design", "url": "https://design.uqam.ca", "source_id": "uqam-evenements"}, "categories": ["academic_knowledge", "culture_inclusion"], "cost": {"is_free": true, "amount": null, "currency": null, "details": "Free and open to public"}, "registration": {"required": false, "url": "https://design.uqam.ca/nouvelles/annuel-2026/", "deadline": null}, "audience": {"target": "general_public", "open_to_public": true, "restrictions": null}, "language": "fr", "source_url": "https://design.uqam.ca/nouvelles/annuel-2026/", "metadata": {"discovered_at": "2026-04-27T12:00:00Z", "last_verified": "2026-04-28T18:05:28Z", "confidence_score": 0.92, "relevance_score": 0.8, "filtering_score": 4, "filtering_tag": "recommended", "extraction_method": "scrape_html", "raw_text_excerpt": "L'Annuel de design 2026, 12e édition, du 7 au 20 mai. Près de 250 finissant·e·s. Le vernissage attire plus de 3000 personnes.", "link_quality": "event_page", "is_partner": false, "disciplines": [], "title_normalization": "2026-04-28: title and title_fr unified to source-original French wording (was: 'Annuel de Design UQAM 2026 (12th edition)')"}, "disciplines": []}, {"event_id": "uqam-20260507-ecole-ete-sante-societe", "title": "École d'été sur la santé, la société et l'environnement", "title_fr": "École d'été sur la santé, la société et l'environnement", "description": "Intensive summer school course exploring intersections of health, society and environment. Runs May 7 to June 9, 2026.", "description_fr": "Cours intensif d'école d'été explorant les intersections entre santé, société et environnement.", "start_date": "2026-05-07", "end_date": "2026-06-09", "start_time": null, "end_time": null, "timezone": "America/Montreal", "location": {"name": "UQAM", "address": null, "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": false, "online_url": null}, "organizer": {"name": "UQAM", "url": "https://etudier.uqam.ca/ete", "source_id": "uqam-evenements"}, "categories": ["academic_knowledge", "health_wellbeing"], "cost": {"is_free": null, "amount": null, "currency": null, "details": "University course fees apply"}, "registration": {"required": true, "url": "https://etudier.uqam.ca/ete", "deadline": null}, "audience": {"target": "students", "open_to_public": false, "restrictions": "Registered university students"}, "language": "fr", "source_url": "https://actualites.uqam.ca/2026/ecoles-ete-2026/", "metadata": {"discovered_at": "2026-04-27T12:00:00Z", "last_verified": "2026-04-28T18:05:28Z", "confidence_score": 0.85, "relevance_score": 0.82, "filtering_score": 4, "filtering_tag": "recommended", "extraction_method": "scrape_html", "raw_text_excerpt": "École d'été sur la santé, la société et l'environnement du 7 mai au 9 juin 2026.", "link_quality": "event_page", "is_partner": false, "disciplines": ["public_health", "environmental_studies"], "title_normalization": "2026-04-28: title and title_fr unified to source-original French wording (was: 'Summer School: Health, Society and Environment')"}, "disciplines": ["public_health", "environmental_studies"]}, {"event_id": "macommunaute-20260507-communautaire-urgence", "title": "The Place of Community Organizations in Emergency Situations in Montreal", "title_fr": "La place du communautaire dans les situations d'urgence à Montréal", "description": "A morning of dialogue on the role of the community sector facing climate emergencies. Includes coffee, pastries, and lunch for all participants.", "description_fr": "Une matinée de dialogue sur le rôle du secteur communautaire face aux urgences climatiques. Café, viennoiseries et dîner offerts.", "start_date": "2026-05-07", "end_date": "2026-05-07", "start_time": "09:00", "end_time": null, "timezone": "America/Montreal", "location": {"name": "Montreal", "address": null, "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": false, "online_url": null}, "organizer": {"name": "Community Organization", "url": "https://macommunaute.ca", "source_id": "mtl-calendrier"}, "categories": ["civic_engagement", "social_innovation"], "cost": {"is_free": true, "amount": null, "currency": null, "details": "Free, lunch included"}, "registration": {"required": true, "url": "https://macommunaute.ca/evenements/la-place-du-communautaire-dans-les-situations-durgence-a-montreal/", "deadline": null}, "audience": {"target": "professionals", "open_to_public": true, "restrictions": null}, "language": "fr", "source_url": "https://macommunaute.ca/evenements/la-place-du-communautaire-dans-les-situations-durgence-a-montreal/", "metadata": {"discovered_at": "2026-04-27T12:00:00Z", "last_verified": "2026-04-28T17:59:16Z", "confidence_score": 0.82, "relevance_score": 0.85, "filtering_score": 5, "filtering_tag": "must_attend", "extraction_method": "scrape_html", "raw_text_excerpt": "La place du communautaire dans les situations d'urgence à Montréal, 7 mai 2026. Matinée de dialogue.", "link_quality": "event_page", "is_partner": false, "disciplines": ["environmental_studies", "communications_media", "sociology"]}, "disciplines": ["environmental_studies", "communications_media", "sociology"]}, {"event_id": "tiess-20260508-mtl-commun-tomat", "title": "Webinaire Montréal en commun : La gestion des bons d'achat alimentaires sur la plateforme Tomat", "title_fr": "Webinaire Montréal en commun : La gestion des bons d'achat alimentaires sur la plateforme Tomat", "description": "TIESS knowledge-transfer webinar exploring how the Tomat platform manages food vouchers as part of the Montréal en commun food-systems innovation series. Open Q&A with food-innovation actors in Quebec.", "description_fr": "Webinaire de transfert de connaissances du TIESS sur la gestion des bons d'achat alimentaires via la plateforme Tomat, dans la série Montréal en commun. Échange avec les acteurs de l'innovation alimentaire au Québec.", "start_date": "2026-05-08", "end_date": "2026-05-08", "start_time": null, "end_time": null, "timezone": "America/Montreal", "location": {"name": "Online (TIESS)", "address": null, "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": true, "online_url": "https://tiess.ca/activites-2/evenements"}, "organizer": {"name": "TIESS", "url": "https://tiess.ca", "source_id": "tiess-main"}, "categories": ["workshop_training", "social_innovation", "academic_knowledge"], "cost": {"is_free": true, "amount": null, "currency": null, "details": "Free webinar"}, "registration": {"required": true, "url": "https://tiess.ca/activites-2/evenements", "deadline": null}, "audience": {"target": "professionals", "open_to_public": true, "restrictions": null}, "language": "fr", "source_url": "https://tiess.ca/activites-2/evenements", "metadata": {"discovered_at": "2026-04-28T17:59:16Z", "last_verified": "2026-04-28T18:04:55Z", "confidence_score": 0.7, "relevance_score": 0.8, "filtering_score": 5, "filtering_tag": "must_attend", "extraction_method": "web_search", "raw_text_excerpt": "May 8: Managing food vouchers through the Tomat platform — Montréal en commun webinar series", "link_quality": "event_page", "is_partner": false, "disciplines": ["social_economy", "public_health", "urban_studies"]}, "disciplines": ["social_economy", "public_health", "urban_studies"]}, {"event_id": "carrefoursolidaire-20260509-bols-du-partage", "title": "Bols du partage", "title_fr": "Bols du partage", "description": "Community food celebration featuring locally-sourced soup and bread. Each guest receives a handmade ceramic bowl.", "description_fr": "Célébration communautaire avec soupe et pain locaux. Chaque participant reçoit un bol en céramique artisanal.", "start_date": "2026-05-09", "end_date": "2026-05-09", "start_time": "11:00", "end_time": "14:00", "timezone": "America/Montreal", "location": {"name": "Carrefour Solidaire", "address": "2375 rue Sainte-Catherine Est", "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": false, "online_url": null}, "organizer": {"name": "Carrefour Solidaire", "url": "https://carrefoursolidaire.org", "source_id": "carrefoursolidaire-mtl"}, "categories": ["culture_inclusion", "social_innovation", "civic_engagement"], "cost": {"is_free": false, "amount": 30, "currency": "CAD", "details": "$30 includes ceramic bowl, soup, and bread"}, "registration": {"required": null, "url": "https://carrefoursolidaire.org/bols-du-partage-2026/", "deadline": null}, "audience": {"target": "general_public", "open_to_public": true, "restrictions": null}, "language": "fr", "source_url": "https://carrefoursolidaire.org/bols-du-partage-2026/", "metadata": {"discovered_by": "worker-2", "discovered_at": "2026-04-11T20:00:00Z", "confidence_score": 0.95, "relevance_score": 0.85, "extraction_method": "scrape_html", "raw_text_excerpt": "Saturday, May 9, from 11am to 2pm, $30, includes ceramic bowl", "last_verified": "2026-04-28T17:59:16Z", "link_quality": "event_page", "filtering_score": 5, "filtering_tag": "must-attend", "disciplines": ["communications_media", "sociology"]}, "disciplines": ["communications_media", "sociology"]}, {"event_id": "carrefoursolidaire-20260512-post-summit", "title": "National Summit on the Right to Food - Feedback Session (5 à 7)", "title_fr": "Événement de suivi post-sommet (5 à 7)", "description": "Informal networking event and feedback session following the National Summit on the Right to Food.", "description_fr": "Rassemblement informel de réseautage et rétroaction suite au Sommet national sur le droit à l'alimentation.", "start_date": "2026-05-12", "end_date": "2026-05-12", "start_time": "17:00", "end_time": "19:00", "timezone": "America/Montreal", "location": {"name": "Carrefour Solidaire", "address": "2156 Ste-Catherine Est", "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": false, "online_url": null}, "organizer": {"name": "Carrefour Solidaire", "url": "https://carrefoursolidaire.org", "source_id": "carrefoursolidaire-mtl"}, "categories": ["social_innovation", "civic_engagement"], "cost": {"is_free": null, "amount": null, "currency": null, "details": null}, "registration": {"required": null, "url": null, "deadline": null}, "audience": {"target": "general_public", "open_to_public": true, "restrictions": null}, "language": "fr", "source_url": "https://carrefoursolidaire.org/bols-du-partage-2026/", "metadata": {"discovered_by": "worker-2", "discovered_at": "2026-04-11T20:00:00Z", "confidence_score": 0.75, "relevance_score": 0.75, "extraction_method": "scrape_html", "raw_text_excerpt": "Follow-up event about the summit on Tuesday, May 12 as a 5 to 7 gathering", "last_verified": "2026-04-28T17:59:16Z", "link_quality": "generic", "filtering_score": 3, "filtering_tag": "recommended", "disciplines": ["business_management"]}, "disciplines": ["business_management"]}, {"event_id": "cdc-centresud-20260514-community-org-meeting", "title": "Community Organization Meeting - Centre-Sud", "title_fr": "Rencontre des organismes communautaires du Centre-Sud", "description": "For community organizations in Centre-Sud. Includes neighbourhood portrait, CDC and TDS presentations, neighbourhood plan overview.", "description_fr": "Pour les organismes communautaires du Centre-Sud. Portrait de quartier, présentation de la CDC et TDS.", "start_date": "2026-05-14", "end_date": "2026-05-14", "start_time": "09:00", "end_time": null, "timezone": "America/Montreal", "location": {"name": "Y des Femmes de Montréal", "address": null, "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": false, "online_url": null}, "organizer": {"name": "CDC Centre-Sud", "url": "https://cdccentresud.org", "source_id": "cdc-centresud"}, "categories": ["civic_engagement", "social_innovation"], "cost": {"is_free": true, "amount": null, "currency": null, "details": "Free"}, "registration": {"required": true, "url": null, "deadline": null}, "audience": {"target": "professionals", "open_to_public": true, "restrictions": "Community organizations in Centre-Sud"}, "language": "fr", "source_url": "https://cdccentresud.org/agenda/", "metadata": {"discovered_by": "worker-2", "discovered_at": "2026-04-11T14:30:00Z", "confidence_score": 0.85, "relevance_score": 0.78, "extraction_method": "web_search", "raw_text_excerpt": "Community Organization Meeting May 14 2026 at Y des Femmes at 9:00am.", "last_verified": "2026-04-28T17:59:16Z", "link_quality": "generic", "filtering_score": 5, "filtering_tag": "must-attend", "disciplines": ["communications_media", "urban_studies", "sociology"]}, "disciplines": ["communications_media", "urban_studies", "sociology"]}, {"event_id": "mtl-20260516-consultation-prebudgetaire", "title": "Pre-Budget Consultation 2026 - Public Hearing", "title_fr": "Consultation prébudgétaire 2026 - Séance d'audition publique", "description": "Public hearing sessions as part of Montreal's 2026 pre-budget consultation. Citizens can express viewpoints on budget priorities. Sessions on May 16 and 21.", "description_fr": "Séances d'audition publique dans le cadre de la consultation prébudgétaire 2026 de Montréal.", "start_date": "2026-05-16", "end_date": "2026-05-21", "start_time": null, "end_time": null, "timezone": "America/Montreal", "location": {"name": "Hôtel de ville de Montréal", "address": null, "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": false, "online_url": null}, "organizer": {"name": "Ville de Montréal - Commission sur les finances", "url": "https://montreal.ca", "source_id": "mtl-calendrier"}, "categories": ["civic_engagement"], "cost": {"is_free": true, "amount": null, "currency": null, "details": "Free"}, "registration": {"required": false, "url": "https://montreal.ca/articles/consultation-prebudgetaire-2026-87374", "deadline": null}, "audience": {"target": "general_public", "open_to_public": true, "restrictions": null}, "language": "fr", "source_url": "https://montreal.ca/articles/consultation-prebudgetaire-2026-87374", "metadata": {"discovered_at": "2026-04-27T12:00:00Z", "last_verified": "2026-04-28T17:59:16Z", "confidence_score": 0.9, "relevance_score": 0.72, "filtering_score": 3, "filtering_tag": "recommended", "extraction_method": "scrape_html", "raw_text_excerpt": "Séances d'audition publique les 16 et 21 mai. Recommandations adoptées le 5 juin.", "link_quality": "event_page", "is_partner": false, "disciplines": ["political_science", "communications_media"]}, "disciplines": ["political_science", "communications_media"]}, {"event_id": "amiquebec-20260519-hands-on-practice", "title": "Hands On Practice for Challenging Situations", "title_fr": "Pratique pour les situations difficiles", "description": "Interactive workshop with Sylvie Bouchard for family/friends dealing with challenging mental health situations.", "description_fr": "Atelier interactif avec Sylvie Bouchard pour les familles face à des situations difficiles.", "start_date": "2026-05-19", "end_date": "2026-05-19", "start_time": "18:00", "end_time": "20:00", "timezone": "America/Montreal", "location": {"name": "AMI-Quebec Office", "address": "5800 Decarie", "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": false, "online_url": null}, "organizer": {"name": "AMI-Québec", "url": "https://amiquebec.org", "source_id": "amiquebec-mtl"}, "categories": ["workshop_training", "health_wellbeing"], "cost": {"is_free": true, "amount": null, "currency": null, "details": "Free"}, "registration": {"required": true, "url": "https://amiquebec.org/calendar/", "deadline": null}, "audience": {"target": "general_public", "open_to_public": false, "restrictions": "Family/friends of people with mental illness"}, "language": "fr", "source_url": "https://amiquebec.org/practice/", "metadata": {"discovered_by": "worker-2", "discovered_at": "2026-04-11T20:00:00Z", "confidence_score": 0.8, "relevance_score": 0.8, "extraction_method": "scrape_html", "raw_text_excerpt": "May 19, 2026 from 6-8pm with Sylvie Bouchard in person at the AMI office", "last_verified": "2026-04-28T17:59:16Z", "link_quality": "event_page", "filtering_score": 5, "filtering_tag": "must-attend", "disciplines": ["social_work", "education", "public_health"]}, "disciplines": ["social_work", "education", "public_health"]}, {"event_id": "macommunaute-20260521-sante-cognitive", "title": "Preserving Cognitive Health", "title_fr": "Préserver sa santé cognitive", "description": "Strategies to help or better support someone experiencing memory or learning difficulties.", "description_fr": "Stratégies pour aider ou mieux accompagner une personne vivant des difficultés de mémoire ou d'apprentissage.", "start_date": "2026-05-21", "end_date": "2026-05-21", "start_time": null, "end_time": null, "timezone": "America/Montreal", "location": {"name": "Montreal", "address": null, "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": false, "online_url": null}, "organizer": {"name": "Community Organization", "url": "https://macommunaute.ca", "source_id": "mtl-calendrier"}, "categories": ["health_wellbeing", "workshop_training"], "cost": {"is_free": null, "amount": null, "currency": null, "details": null}, "registration": {"required": null, "url": "https://macommunaute.ca/evenements/preserver-sa-sante-cognitive/", "deadline": null}, "audience": {"target": "general_public", "open_to_public": true, "restrictions": null}, "language": "fr", "source_url": "https://macommunaute.ca/evenements/preserver-sa-sante-cognitive/", "metadata": {"discovered_at": "2026-04-27T12:00:00Z", "last_verified": "2026-04-28T17:59:16Z", "confidence_score": 0.72, "relevance_score": 0.68, "filtering_score": 3, "filtering_tag": "recommended", "extraction_method": "scrape_html", "raw_text_excerpt": "Préserver sa santé cognitive, 21 mai 2026 à Montréal.", "link_quality": "event_page", "is_partner": false, "disciplines": ["education", "public_health"]}, "disciplines": ["education", "public_health"]}, {"event_id": "tiess-20260522-mtl-commun-fermes-institutions", "title": "Webinaire Montréal en commun : Lier les fermes aux milieux institutionnels et communautaires", "title_fr": "Webinaire Montréal en commun : Lier les fermes aux milieux institutionnels et communautaires", "description": "TIESS knowledge-transfer webinar on supply-chain innovations connecting local farms with institutions and community organizations, part of the Montréal en commun food-systems series.", "description_fr": "Webinaire du TIESS sur les innovations qui lient les fermes locales aux institutions et organismes communautaires, dans la série Montréal en commun.", "start_date": "2026-05-22", "end_date": "2026-05-22", "start_time": null, "end_time": null, "timezone": "America/Montreal", "location": {"name": "Online (TIESS)", "address": null, "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": true, "online_url": "https://tiess.ca/activites-2/evenements"}, "organizer": {"name": "TIESS", "url": "https://tiess.ca", "source_id": "tiess-main"}, "categories": ["workshop_training", "social_innovation", "academic_knowledge"], "cost": {"is_free": true, "amount": null, "currency": null, "details": "Free webinar"}, "registration": {"required": true, "url": "https://tiess.ca/activites-2/evenements", "deadline": null}, "audience": {"target": "professionals", "open_to_public": true, "restrictions": null}, "language": "fr", "source_url": "https://tiess.ca/activites-2/evenements", "metadata": {"discovered_at": "2026-04-28T17:59:16Z", "last_verified": "2026-04-28T18:04:55Z", "confidence_score": 0.7, "relevance_score": 0.78, "filtering_score": 5, "filtering_tag": "recommended", "extraction_method": "web_search", "raw_text_excerpt": "May 22: Linking farms to institutional and community environments — Montréal en commun webinar", "link_quality": "event_page", "is_partner": false, "disciplines": ["social_economy", "public_health", "environmental_studies"]}, "disciplines": ["social_economy", "public_health", "environmental_studies"]}, {"event_id": "santropol-20260523-planting-frenzy", "title": "Planting Frenzy on Terrasses Roy", "title_fr": "Folie des plantations aux Terrasses Roy", "description": "Community planting event at the Terrasses Roy urban garden. Join Santropol Roulant for a hands-on afternoon of planting and community building.", "description_fr": "Événement communautaire de plantation aux Terrasses Roy. Rejoignez le Roulant pour un après-midi de plantation.", "start_date": "2026-05-23", "end_date": "2026-05-23", "start_time": "16:00", "end_time": "19:00", "timezone": "America/Montreal", "location": {"name": "Terrasses Roy", "address": null, "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": false, "online_url": null}, "organizer": {"name": "Santropol Roulant", "url": "https://santropolroulant.org/en/", "source_id": "santropol-mtl"}, "categories": ["civic_engagement", "volunteering"], "cost": {"is_free": true, "amount": null, "currency": null, "details": "Free"}, "registration": {"required": false, "url": "https://santropolroulant.org/en/category/events/", "deadline": null}, "audience": {"target": "general_public", "open_to_public": true, "restrictions": null}, "language": "bilingual", "source_url": "https://santropolroulant.org/en/category/events/", "metadata": {"discovered_at": "2026-04-27T12:00:00Z", "last_verified": "2026-04-28T17:59:16Z", "confidence_score": 0.8, "relevance_score": 0.82, "filtering_score": 4, "filtering_tag": "recommended", "extraction_method": "scrape_html", "raw_text_excerpt": "On May 23rd from 4 to 7 PM, the Roulant will be having a planting frenzy on the Terrasses Roy.", "link_quality": "event_page", "is_partner": false, "disciplines": ["urban_studies", "sociology"]}, "disciplines": ["urban_studies", "sociology"]}, {"event_id": "alac-20260527-siiq-job-fair", "title": "Salon de l'Immigration et de l'Intégration du Québec (SIIQ 2026)", "title_fr": "Salon de l'Immigration et de l'Intégration du Québec", "description": "Major fair with 270+ exhibitors and 40+ free workshops covering settlement, job search, entrepreneurship.", "description_fr": "Grand salon avec 270+ exposants et 40+ ateliers gratuits.", "start_date": "2026-05-27", "end_date": "2026-05-28", "start_time": "10:00", "end_time": "18:00", "timezone": "America/Montreal", "location": {"name": "Palais des Congrès de Montréal", "address": "201 Avenue Viger Ouest", "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": false, "online_url": null}, "organizer": {"name": "Government of Quebec & ALAC", "url": "https://www.alac.qc.ca", "source_id": "alac-mtl"}, "categories": ["career_professional", "workshop_training", "social_innovation", "culture_inclusion"], "cost": {"is_free": true, "amount": null, "currency": null, "details": "Free entry and workshops"}, "registration": {"required": false, "url": null, "deadline": null}, "audience": {"target": "general_public", "open_to_public": true, "restrictions": null}, "language": "bilingual", "source_url": "https://depsregion.com/en/evenements/salon-de-l-immigration-et-de-l-integration-au-quebec", "metadata": {"discovered_by": "worker-2", "discovered_at": "2026-04-11T20:00:00Z", "confidence_score": 0.95, "relevance_score": 0.9, "extraction_method": "scrape_html", "raw_text_excerpt": "May 27-28, 2026 at Palais des Congrès with 270+ exhibitors and 40+ free workshops", "last_verified": "2026-04-28T17:59:16Z", "link_quality": "event_page", "filtering_score": 6, "filtering_tag": "must-attend", "disciplines": ["education", "international_relations", "business_management", "sociology"]}, "disciplines": ["education", "international_relations", "business_management", "sociology"]}, {"event_id": "concordia-20260527-fta-field-school", "title": "Festival TransAmériques Field School (FTA)", "title_fr": "École de terrain - Festival TransAmériques", "description": "16-day intensive summer course during the Festival TransAmériques (May 27-June 11). Students attend seven groundbreaking performances, public lectures, master classes, and post-show discussions.", "description_fr": "Cours intensif de 16 jours pendant le Festival TransAmériques. Performances, conférences publiques, ateliers et discussions.", "start_date": "2026-05-27", "end_date": "2026-06-11", "start_time": null, "end_time": null, "timezone": "America/Montreal", "location": {"name": "Concordia University / Various venues", "address": null, "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": false, "online_url": null}, "organizer": {"name": "Concordia University", "url": "https://www.concordia.ca", "source_id": "concordia-events"}, "categories": ["academic_knowledge", "culture_inclusion", "workshop_training"], "cost": {"is_free": null, "amount": null, "currency": null, "details": "University course - tuition applies"}, "registration": {"required": true, "url": "https://www.concordia.ca/students/exchanges/field-schools/montreal-festival-transameriques.html", "deadline": "2026-02-20"}, "audience": {"target": "students", "open_to_public": false, "restrictions": "University students"}, "language": "bilingual", "source_url": "https://www.concordia.ca/students/exchanges/field-schools/montreal-festival-transameriques.html", "metadata": {"discovered_at": "2026-04-27T12:00:00Z", "last_verified": "2026-04-28T17:59:16Z", "confidence_score": 0.9, "relevance_score": 0.82, "filtering_score": 5, "filtering_tag": "must_attend", "extraction_method": "scrape_html", "raw_text_excerpt": "16-day intensive summer course during Festival TransAmériques (May 27-June 11, 2026). Seven performances, lectures, master classes.", "link_quality": "event_page", "is_partner": false, "disciplines": ["education"]}, "disciplines": ["education"]}, {"event_id": "concordia-20260528-social-justice-theory-workshop", "title": "Social Justice Theory Annual Workshop (10th edition)", "title_fr": null, "description": "The 10th edition of the Social Justice Theory Annual Workshop.", "description_fr": null, "start_date": "2026-05-28", "end_date": "2026-05-29", "start_time": null, "end_time": null, "timezone": "America/Montreal", "location": {"name": "Concordia University", "address": null, "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": false, "online_url": null}, "organizer": {"name": "Concordia Social Justice Centre", "url": "https://www.concordia.ca/artsci/social-justice-centre.html", "source_id": "concordia-events"}, "categories": ["academic_knowledge", "civic_engagement", "social_innovation"], "cost": {"is_free": null, "amount": null, "currency": null, "details": null}, "registration": {"required": true, "url": null, "deadline": null}, "audience": {"target": "researchers", "open_to_public": true, "restrictions": null}, "language": "en", "source_url": "https://www.concordia.ca/cuevents/artsci/social-justice-centre/Social_Justice_Theory_Annual_Workshop.html", "metadata": {"discovered_by": "worker-1", "discovered_at": "2026-04-11T14:30:00Z", "confidence_score": 0.78, "relevance_score": 0.88, "extraction_method": "scrape_html", "raw_text_excerpt": "The 10th edition of the Social Justice Theory Annual Workshop will take place on May 28-29, 2026.", "last_verified": "2026-04-28T17:59:16Z", "link_quality": "event_page", "filtering_score": 5, "filtering_tag": "must-attend", "disciplines": ["education", "law_justice", "sociology"]}, "disciplines": ["education", "law_justice", "sociology"]}, {"event_id": "mis-20260528-civic-incubator-pitch", "title": "Civic Incubator Pitch Session", "title_fr": "Session de pitch de l'Incubateur civique", "description": "End-of-program pitch sessions for 2026 Civic Incubator cohort. Twenty selected civic initiatives present their projects, receive constructive feedback, and demonstrate social and environmental impact potential.", "description_fr": "Session de pitch où chaque projet est présenté, questionné et enrichi par des retours constructifs. Vingt initiatives civiques sélectionnées.", "start_date": "2026-05-28", "end_date": "2026-05-28", "start_time": null, "end_time": null, "timezone": "America/Montreal", "location": {"name": "Maison de l'innovation sociale", "address": null, "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": false, "online_url": null}, "organizer": {"name": "Maison de l'innovation sociale", "url": "https://mis.quebec", "source_id": "mis-quebec"}, "categories": ["social_innovation", "civic_engagement"], "cost": {"is_free": null, "amount": null, "currency": null, "details": null}, "registration": {"required": true, "url": null, "deadline": null}, "audience": {"target": "general_public", "open_to_public": true, "restrictions": null}, "language": "fr", "source_url": "https://mis.quebec/incubateur-civique/", "metadata": {"discovered_by": "worker-3", "discovered_at": "2026-04-11T02:23:06Z", "confidence_score": 0.68, "relevance_score": 0.85, "extraction_method": "scrape_html", "raw_text_excerpt": "Le programme culmine avec une séance de pitch en fin de mai 2026, où chaque projet est présenté et enrichi.", "last_verified": "2026-04-28T17:59:16Z", "link_quality": "generic", "filtering_score": 5, "filtering_tag": "must-attend", "disciplines": ["political_science", "social_economy", "environmental_studies"]}, "disciplines": ["political_science", "social_economy", "environmental_studies"]}, {"event_id": "elan-20260530-unleash-your-voice", "title": "Unleash Your Voice Level 1 & 2 Workshops", "title_fr": null, "description": "Voice and expression workshops at UIBE and the Black Healing Centre.", "description_fr": null, "start_date": "2026-05-30", "end_date": "2026-05-30", "start_time": null, "end_time": null, "timezone": "America/Montreal", "location": {"name": "UIBE & Black Healing Centre", "address": null, "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": false, "online_url": null}, "organizer": {"name": "ELAN (English-Language Arts Network)", "url": "https://quebec-elan.org", "source_id": "elan-mtl"}, "categories": ["workshop_training", "culture_inclusion"], "cost": {"is_free": null, "amount": null, "currency": null, "details": null}, "registration": {"required": true, "url": null, "deadline": null}, "audience": {"target": "general_public", "open_to_public": true, "restrictions": null}, "language": "en", "source_url": "https://www.quebec-elan.org/en/events-calendar/", "metadata": {"discovered_by": "worker-2", "discovered_at": "2026-04-11T14:30:00Z", "confidence_score": 0.75, "relevance_score": 0.72, "extraction_method": "web_search", "raw_text_excerpt": "Unleash Your Voice Level 1 & 2 Workshops on Saturday, May 30, 2026", "last_verified": "2026-04-28T17:59:16Z", "link_quality": "generic", "filtering_score": 3, "filtering_tag": "recommended", "disciplines": ["social_work", "education", "communications_media"]}, "disciplines": ["social_work", "education", "communications_media"]}, {"event_id": "ndg-20260603-agm", "title": "NDG Community Council Annual General Meeting", "title_fr": "Assemblée générale annuelle du Conseil communautaire de NDG", "description": "Annual General Meeting of the NDG Community Council.", "description_fr": "Assemblée générale annuelle du Conseil communautaire de NDG.", "start_date": "2026-06-03", "end_date": "2026-06-03", "start_time": null, "end_time": null, "timezone": "America/Montreal", "location": {"name": "NDG", "address": null, "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": false, "online_url": null}, "organizer": {"name": "NDG Community Council", "url": "https://ndg.ca/en/", "source_id": "ndgcc-mtl"}, "categories": ["civic_engagement"], "cost": {"is_free": true, "amount": null, "currency": null, "details": "Free"}, "registration": {"required": false, "url": null, "deadline": null}, "audience": {"target": "general_public", "open_to_public": true, "restrictions": null}, "language": "bilingual", "source_url": "https://ndg.ca/en/", "metadata": {"discovered_by": "worker-2", "discovered_at": "2026-04-11T02:23:06Z", "confidence_score": 0.72, "relevance_score": 0.6, "extraction_method": "scrape_html", "raw_text_excerpt": "The NDG Community Council's Annual General Meeting on June 3, 2026.", "last_verified": "2026-04-28T17:59:16Z", "link_quality": "generic", "filtering_score": 3, "filtering_tag": "recommended", "disciplines": ["political_science", "sociology"]}, "disciplines": ["political_science", "sociology"]}, {"event_id": "chant-20260603-carrefour-es-2026", "title": "Carrefour ÉS 2026", "title_fr": "Carrefour ÉS 2026", "description": "Annual event bringing together social and solidarity economy actors and stakeholders.", "description_fr": "Le Carrefour ÉS est l'événement annuel rassemblant les acteurs et partenaires de l'économie sociale et solidaire.", "start_date": "2026-06-03", "end_date": "2026-06-03", "start_time": null, "end_time": null, "timezone": "America/Montreal", "location": {"name": "Chantier de l'économie sociale", "address": null, "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": false, "online_url": null}, "organizer": {"name": "Chantier de l'économie sociale", "url": "https://chantier.qc.ca", "source_id": "chantier-eco-sociale"}, "categories": ["social_innovation", "civic_engagement"], "cost": {"is_free": null, "amount": null, "currency": null, "details": null}, "registration": {"required": null, "url": "https://chantier.qc.ca/evenements/", "deadline": null}, "audience": {"target": "professionals", "open_to_public": true, "restrictions": null}, "language": "fr", "source_url": "https://chantier.qc.ca/evenements/", "metadata": {"discovered_by": "worker-3", "discovered_at": "2026-04-11T15:35:00Z", "confidence_score": 0.79, "relevance_score": 0.88, "extraction_method": "html_parse", "raw_text_excerpt": "Carrefour ÉS 2026 - 3 juin 2026", "last_verified": "2026-04-28T17:59:16Z", "link_quality": "event_page", "filtering_score": 5, "filtering_tag": "must-attend", "disciplines": ["social_economy", "environmental_studies", "communications_media", "sociology"]}, "disciplines": ["social_economy", "environmental_studies", "communications_media", "sociology"]}, {"event_id": "macommunaute-20260605-transitions-vie", "title": "Thinking and Living Transitions: Life Reorientations", "title_fr": "Penser et vivre ses transitions : les réorientations dans le cours d'une vie", "description": "A 17-hour workshop spanning the evenings of June 5 and days of June 6-7 on life transitions and reorientations.", "description_fr": "Un atelier de 17 heures sur les transitions et réorientations dans le cours d'une vie.", "start_date": "2026-06-05", "end_date": "2026-06-07", "start_time": null, "end_time": null, "timezone": "America/Montreal", "location": {"name": "Montreal", "address": null, "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": false, "online_url": null}, "organizer": {"name": "Community Organization", "url": "https://macommunaute.ca", "source_id": "mtl-calendrier"}, "categories": ["workshop_training", "health_wellbeing"], "cost": {"is_free": null, "amount": null, "currency": null, "details": null}, "registration": {"required": true, "url": "https://macommunaute.ca/evenements/penser-et-vivre-ses-transitions-les-reorientations-dans-le-cours-dune-vie/", "deadline": null}, "audience": {"target": "general_public", "open_to_public": true, "restrictions": null}, "language": "fr", "source_url": "https://macommunaute.ca/evenements/penser-et-vivre-ses-transitions-les-reorientations-dans-le-cours-dune-vie/", "metadata": {"discovered_at": "2026-04-27T12:00:00Z", "last_verified": "2026-04-28T17:59:16Z", "confidence_score": 0.75, "relevance_score": 0.72, "filtering_score": 3, "filtering_tag": "recommended", "extraction_method": "scrape_html", "raw_text_excerpt": "Penser et vivre ses transitions, 5-7 juin 2026. Atelier de 17 heures.", "link_quality": "event_page", "is_partner": false, "disciplines": ["education", "environmental_studies"]}, "disciplines": ["education", "environmental_studies"]}, {"event_id": "tiess-20260605-mtl-commun-mesure-impact", "title": "Webinaire Montréal en commun : Mesurer l'impact sur le système alimentaire", "title_fr": "Webinaire Montréal en commun : Mesurer l'impact sur le système alimentaire", "description": "TIESS webinar on evaluation methods for measuring impact on local food systems, part of the Montréal en commun innovation series. Discussion with practitioners and researchers.", "description_fr": "Webinaire du TIESS sur les méthodes d'évaluation pour mesurer l'impact sur les systèmes alimentaires locaux, dans la série Montréal en commun.", "start_date": "2026-06-05", "end_date": "2026-06-05", "start_time": null, "end_time": null, "timezone": "America/Montreal", "location": {"name": "Online (TIESS)", "address": null, "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": true, "online_url": "https://tiess.ca/activites-2/evenements"}, "organizer": {"name": "TIESS", "url": "https://tiess.ca", "source_id": "tiess-main"}, "categories": ["workshop_training", "social_innovation", "academic_knowledge"], "cost": {"is_free": true, "amount": null, "currency": null, "details": "Free webinar"}, "registration": {"required": true, "url": "https://tiess.ca/activites-2/evenements", "deadline": null}, "audience": {"target": "professionals", "open_to_public": true, "restrictions": null}, "language": "fr", "source_url": "https://tiess.ca/activites-2/evenements", "metadata": {"discovered_at": "2026-04-28T17:59:16Z", "last_verified": "2026-04-28T18:04:55Z", "confidence_score": 0.7, "relevance_score": 0.8, "filtering_score": 5, "filtering_tag": "must_attend", "extraction_method": "web_search", "raw_text_excerpt": "June 5: Measuring impact on the food system — Montréal en commun webinar series", "link_quality": "event_page", "is_partner": false, "disciplines": ["social_economy", "public_health", "environmental_studies"]}, "disciplines": ["social_economy", "public_health", "environmental_studies"]}, {"event_id": "depot-mtl-20260618-aga", "title": "Le Dépôt AGA 2026", "title_fr": "AGA 2026 du Dépôt Centre Communautaire d'Alimentation", "description": "Annual General Assembly of Le Dépôt, NDG's community food centre.", "description_fr": "Assemblée générale annuelle du Dépôt.", "start_date": "2026-06-18", "end_date": "2026-06-18", "start_time": "16:00", "end_time": "19:30", "timezone": "America/Montreal", "location": {"name": "Le Dépôt Centre Communautaire d'Alimentation", "address": "6450 Somerled Avenue", "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": false, "online_url": null}, "organizer": {"name": "Le Dépôt Centre Communautaire d'Alimentation", "url": "https://depotmtl.org", "source_id": "depot-mtl"}, "categories": ["civic_engagement"], "cost": {"is_free": true, "amount": null, "currency": null, "details": "Free"}, "registration": {"required": false, "url": null, "deadline": null}, "audience": {"target": "general_public", "open_to_public": true, "restrictions": null}, "language": "fr", "source_url": "https://depotmtl.org/", "metadata": {"discovered_by": "worker-2", "discovered_at": "2026-04-11T20:00:00Z", "confidence_score": 0.85, "relevance_score": 0.7, "extraction_method": "scrape_html", "raw_text_excerpt": "L'AGA 2026 du Dépôt is scheduled for June 18, 2026, from 4:00 PM to 7:30 PM", "last_verified": "2026-04-28T17:59:16Z", "link_quality": "event_page", "filtering_score": 3, "filtering_tag": "recommended", "disciplines": ["political_science", "sociology"]}, "disciplines": ["political_science", "sociology"]}, {"event_id": "tiess-20260619-mtl-commun-partage-equipements", "title": "Webinaire Montréal en commun : Une solution de partage d'équipements alimentaires", "title_fr": "Webinaire Montréal en commun : Une solution de partage d'équipements alimentaires", "description": "TIESS webinar on equipment-pooling models for community food initiatives, closing the Montréal en commun food-systems series.", "description_fr": "Webinaire du TIESS sur les modèles de partage d'équipements pour les initiatives alimentaires communautaires, dernier de la série Montréal en commun.", "start_date": "2026-06-19", "end_date": "2026-06-19", "start_time": null, "end_time": null, "timezone": "America/Montreal", "location": {"name": "Online (TIESS)", "address": null, "city": "Montreal", "region": "montreal", "postal_code": null, "is_online": true, "online_url": "https://tiess.ca/activites-2/evenements"}, "organizer": {"name": "TIESS", "url": "https://tiess.ca", "source_id": "tiess-main"}, "categories": ["workshop_training", "social_innovation", "academic_knowledge"], "cost": {"is_free": true, "amount": null, "currency": null, "details": "Free webinar"}, "registration": {"required": true, "url": "https://tiess.ca/activites-2/evenements", "deadline": null}, "audience": {"target": "professionals", "open_to_public": true, "restrictions": null}, "language": "fr", "source_url": "https://tiess.ca/activites-2/evenements", "metadata": {"discovered_at": "2026-04-28T17:59:16Z", "last_verified": "2026-04-28T18:04:55Z", "confidence_score": 0.7, "relevance_score": 0.75, "filtering_score": 4, "filtering_tag": "recommended", "extraction_method": "web_search", "raw_text_excerpt": "June 19: A solution for sharing food equipment — Montréal en commun webinar series", "link_quality": "event_page", "is_partner": false, "disciplines": ["social_economy", "public_health"]}, "disciplines": ["social_economy", "public_health"]}];
+var F=[{"event_id": "mis-20260528-civic-incubator-pitch", "flag_reason": "Date uncertain - described as 'end of May 2026' without specific date. Assigned May 28 as placeholder.", "source": "worker-3", "flagged_at": "2026-04-11T02:23:06Z"}, {"event_id": "mis-20260501-prix-innovation-sociale", "flag_reason": "Date uncertain - described as 'May 2026' without specific date. Assigned May 1 as placeholder.", "source": "worker-3", "flagged_at": "2026-04-11T02:23:06Z"}, {"event_id": "ndg-20260502-janes-walks", "flag_reason": "Date uncertain - described as 'early May' without specific date. Assigned May 2-3 as placeholder based on typical Jane's Walk weekend.", "source": "worker-2", "flagged_at": "2026-04-11T02:23:06Z"}, {"event_id": "rqis-20260430-grand-rdv-innovation", "flag_reason": "Date inferred from annual pattern. RQIS has not published exact date. April 30 is an estimate.", "source": "worker-3", "flagged_at": "2026-04-24T06:00:00Z"}];
+var DL={"social_work": "Social Work", "public_health": "Public Health", "political_science": "Political Science", "sociology": "Sociology", "urban_studies": "Urban Studies & Planning", "urban_planning": "Urban Planning", "education": "Education", "environmental_studies": "Environmental Studies", "social_economy": "Social Economy & Innovation", "business_management": "Business & Management", "communications_media": "Communications & Media", "law_justice": "Law & Justice Studies", "international_relations": "International Relations", "anthropology": "Anthropology", "communications": "Communications", "law": "Law", "psychology": "Psychology", "data_science": "Data Science", "nursing": "Nursing", "economics": "Economics"};
+var PAGE=1;
+var PAGE_SIZE=8;
+function fmtDate(d,t){if(!d)return"TBD";var p=d.split("-");var m=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];var s=m[parseInt(p[1],10)-1]+" "+parseInt(p[2],10)+", "+p[0];if(t)s+=" at "+t;return s;}
+function fmtCost(c){if(!c)return"";if(c.is_free)return"Free";if(c.amount)return"$"+c.amount;if(c.details)return c.details.substring(0,40);return"Paid";}
+function getLocations(){var s=new Set();E.forEach(function(e){if(e.location&&e.location.city)s.add(e.location.city);});return Array.from(s).sort();}
+function getCats(){var s=new Set();E.forEach(function(e){if(e.categories)e.categories.forEach(function(c){s.add(c);});});return Array.from(s).sort();}
+function getDiscs(){var s=new Set();E.forEach(function(e){if(e.disciplines)e.disciplines.forEach(function(d){s.add(d);});});return Array.from(s).sort();}
+var FM={};F.forEach(function(fl){FM[fl.event_id]=fl.flag_reason;});
+function chipLabel(reason){
+  var r=reason.toLowerCase();
+  if(r.indexOf("date")!==-1)return"Date unconfirmed";
+  if(r.indexOf("cancel")!==-1||r.indexOf("delist")!==-1)return"May be cancelled";
+  if(r.indexOf("expired")!==-1||r.indexOf("passed")!==-1)return"Date passed";
+  return"Needs review";
+}
+function render(){
+  var cat=document.getElementById("fCat").value;
+  var disc=document.getElementById("fDisc").value;
+  var loc=document.getElementById("fLoc").value;
+  var dFrom=document.getElementById("fDateFrom").value;
+  var dTo=document.getElementById("fDateTo").value;
+  var q=document.getElementById("fSearch").value.toLowerCase();
+  var filtered=E.filter(function(e){
+    if(cat&&(!e.categories||e.categories.indexOf(cat)===-1))return false;
+    if(disc&&(!e.disciplines||e.disciplines.indexOf(disc)===-1))return false;
+    if(loc&&(!e.location||e.location.city!==loc))return false;
+    if(dFrom&&(!e.start_date||e.start_date<dFrom))return false;
+    if(dTo&&(!e.start_date||e.start_date>dTo))return false;
+    if(q){var hay=((e.title||"")+" "+(e.title_fr||"")+" "+(e.description||"")+" "+(e.description_fr||"")).toLowerCase();if(hay.indexOf(q)===-1)return false;}
+    return true;
+  });
+  filtered.sort(function(a,b){return(a.start_date||"").localeCompare(b.start_date||"");});
+  var box=document.getElementById("events");
+  var nr=document.getElementById("no-results");
+  var pgBox=document.getElementById("pagination");
+  var pgSizeRow=document.getElementById("page-size-row");
+  if(filtered.length===0){
+    box.innerHTML="";nr.style.display="block";
+    pgBox.innerHTML="";pgSizeRow.style.display="none";
+    document.getElementById("count-line").textContent="Showing 0 of "+E.length+" events";
+    return;
+  }
+  nr.style.display="none";
+  pgSizeRow.style.display="flex";
+  var total=filtered.length;
+  var totalPages=Math.max(1,Math.ceil(total/PAGE_SIZE));
+  if(PAGE>totalPages)PAGE=totalPages;
+  if(PAGE<1)PAGE=1;
+  var start=(PAGE-1)*PAGE_SIZE;
+  var end=Math.min(start+PAGE_SIZE,total);
+  var pageSlice=filtered.slice(start,end);
+  document.getElementById("count-line").textContent="Showing "+(start+1)+"–"+end+" of "+total+" event"+(total===1?"":"s")+" (page "+PAGE+" of "+totalPages+")";
+  var h="";
+  pageSlice.forEach(function(e){
+    var lq=(e.metadata&&e.metadata.link_quality)||"none";
+    var isVerified=(lq==="verified"||lq==="event_page");
+    var btnUrl=isVerified?((e.registration&&e.registration.url)||e.source_url||"#"):(e.source_url||"#");
+    var btnText=isVerified?(lq==="verified"?"Register":"Details"):"View source";
+    var btnClass=isVerified?"":"secondary";
+    var locStr=(e.location&&e.location.name)||"TBD";
+    if(e.location&&e.location.address)locStr+=", "+e.location.address;
+    if(e.location&&e.location.city)locStr+=", "+e.location.city;
+    if(e.location&&e.location.is_online)locStr="Online"+(locStr!=="TBD"?" / "+locStr:"");
+    var metaParts=[];
+    if(e.categories&&e.categories.length>0)metaParts.push(e.categories.map(function(c){return c.replace(/_/g," ");}).join(", "));
+    var cost=fmtCost(e.cost);if(cost)metaParts.push(cost);
+    if(e.language)metaParts.push(e.language);
+    h+='<div class="event"><div class="event-body">';
+    h+='<div class="event-date">'+fmtDate(e.start_date,e.start_time)+'</div>';
+    var flagReason=FM[e.event_id];
+    h+='<div class="event-title">'+(e.title||"Untitled")+(flagReason?'<span class="flag-chip">'+chipLabel(flagReason)+'</span>':'')+'</div>';
+    if(e.title_fr&&e.title_fr!==e.title)h+='<div class="event-title-fr">'+e.title_fr+'</div>';
+    h+='<div class="event-desc">'+(e.description||e.description_fr||"")+'</div>';
+    h+='<div class="event-meta">';
+    h+='<span class="loc-label">'+locStr+'</span>';
+    if(metaParts.length>0)h+='<span>'+metaParts.join(' &middot; ')+'</span>';
+    h+='</div></div>';
+    h+='<div class="event-actions"><a href="'+btnUrl+'" target="_blank" class="'+btnClass+'">'+btnText+' &rarr;</a></div></div>';
+  });
+  box.innerHTML=h;
+  renderPagination(totalPages);
+}
+function renderPagination(totalPages){
+  var pg=document.getElementById("pagination");
+  if(totalPages<=1){pg.innerHTML="";return;}
+  var h="";
+  h+='<button class="nav" onclick="goPage('+(PAGE-1)+')"'+(PAGE<=1?' disabled':'')+'>&larr; Prev</button>';
+  var pages=[];
+  function add(p){if(pages.indexOf(p)===-1&&p>=1&&p<=totalPages)pages.push(p);}
+  add(1);add(2);add(totalPages-1);add(totalPages);
+  for(var i=PAGE-1;i<=PAGE+1;i++)add(i);
+  pages.sort(function(a,b){return a-b;});
+  var prev=0;
+  pages.forEach(function(p){
+    if(p-prev>1)h+='<span class="ellipsis">…</span>';
+    h+='<button class="'+(p===PAGE?'active':'')+'" onclick="goPage('+p+')">'+p+'</button>';
+    prev=p;
+  });
+  h+='<button class="nav" onclick="goPage('+(PAGE+1)+')"'+(PAGE>=totalPages?' disabled':'')+'>Next &rarr;</button>';
+  pg.innerHTML=h;
+}
+function goPage(p){PAGE=p;render();var anchor=document.getElementById("count-line");if(anchor)window.scrollTo({top:anchor.offsetTop-80,behavior:"smooth"});}
+function initFilters(){
+  var cs=document.getElementById("fCat");
+  getCats().forEach(function(c){var o=document.createElement("option");o.value=c;o.textContent=c.replace(/_/g," ");cs.appendChild(o);});
+  var ds=document.getElementById("fDisc");
+  getDiscs().forEach(function(d){var o=document.createElement("option");o.value=d;o.textContent=DL[d]||d;ds.appendChild(o);});
+  var ls=document.getElementById("fLoc");
+  getLocations().forEach(function(l){var o=document.createElement("option");o.value=l;o.textContent=l;ls.appendChild(o);});
+  function resetAndRender(){PAGE=1;render();}
+  cs.addEventListener("change",resetAndRender);
+  ds.addEventListener("change",resetAndRender);
+  ls.addEventListener("change",resetAndRender);
+  document.getElementById("fDateFrom").addEventListener("change",resetAndRender);
+  document.getElementById("fDateTo").addEventListener("change",resetAndRender);
+  document.getElementById("fSearch").addEventListener("input",resetAndRender);
+  document.getElementById("pageSize").addEventListener("change",function(ev){
+    PAGE_SIZE=parseInt(ev.target.value,10)||8;PAGE=1;render();
+  });
+}
+function initSummary(){
+  document.getElementById("s-total").textContent=E.length;
+  document.getElementById("s-sources").textContent=getLocations().length;
+  document.getElementById("s-flagged").textContent=F.length;
+}
+function sendContact(){
+  var subj=document.getElementById("cf-subject").value;
+  var email=document.getElementById("cf-email").value;
+  var org=document.getElementById("cf-org").value;
+  var url=document.getElementById("cf-url").value;
+  var msg=document.getElementById("cf-msg").value;
+  var body="";
+  if(email)body+="From: "+email+"\n\n";
+  if(org)body+="Organization: "+org+"\n";
+  if(url)body+="Website: "+url+"\n";
+  if(org||url)body+="\n";
+  if(msg)body+=msg;
+  if(!body.trim())body="(No details provided)";
+  var mailto="mailto:info@sciencereach.ca"
+    +"?subject="+encodeURIComponent("Community Streets — "+subj)
+    +"&body="+encodeURIComponent(body);
+  window.location.href=mailto;
+}
+document.addEventListener("DOMContentLoaded",function(){initSummary();initFilters();render();});
+</script>
+</body>
+</html>
